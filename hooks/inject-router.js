@@ -2,9 +2,11 @@
 // yusufcirak-skills SessionStart hook.
 // Detects the project stack from the session cwd and injects the matching entry-point
 // instruction so the right skill is invoked WITHOUT a manual block in the user's CLAUDE.md:
-//   C# / .NET detected            -> C# house-style banner only
-//   other server stack detected   -> backend banner only
-//   nothing detected              -> no output (a silent SessionStart hook adds no context)
+//   C# / .NET detected            -> csharp.md + backend.md
+//   other server stack detected   -> backend.md
+//   nothing detected              -> no stack file
+// working-rules.md is added in every case. All texts live in
+// hooks/instructions/*.md.
 // Claude Code reads the nested hookSpecificOutput.additionalContext shape; a top-level
 // additionalContext is ignored. Never throws: any failure degrades to "nothing detected".
 
@@ -33,21 +35,17 @@ const SKIP_DIRS = new Set(["node_modules", ".git", "bin", "obj"]);
 const PARENT_LEVELS = 3;
 const MAX_CHILD_DIRS = 200;
 
-const csharpBanner = [
-  "# C# / .NET house style (yusufcirak-skills)",
-  "",
-  "For any C# / .NET / ASP.NET Core work (`.cs`, `.csproj`, `.sln`, `.slnx`, `.razor`, `.cshtml`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`; or topics: C#, .NET, EF Core, DDD in .NET, xUnit/NUnit/MSTest), invoke `yusufcirak-skills:csharp` with the Skill tool before the first edit.",
-  "",
-  "`yusufcirak-skills:csharp` holds the core style and the signal table for the sibling skills (`yusufcirak-skills:csharp-ddd`, `yusufcirak-skills:csharp-web-api`, `yusufcirak-skills:csharp-validation`, `yusufcirak-skills:csharp-hardening`, `yusufcirak-skills:csharp-observability`, `yusufcirak-skills:csharp-testing`). Invoke every sibling whose signal appears in the work.",
-].join("\n");
+// Instruction text lives in hooks/instructions/*.md so it can be edited without touching code.
+// A missing or unreadable file is skipped: the hook must never fail the session start.
+const INSTRUCTIONS_DIR = path.join(__dirname, "instructions");
 
-const backendBanner = [
-  "# Backend engineering house rules (yusufcirak-skills)",
-  "",
-  "Whenever you write, change, fix, test, build or review backend code in any language (handlers, endpoints, consumers, jobs, repositories, modules; not only design or review work), invoke `yusufcirak-skills:backend-engineering` with the Skill tool before the first edit. Topics it covers: module boundaries / modular monolith, DDD aggregates, CQRS pipelines, error modeling, outbox/inbox, idempotency, locks, multi-tenancy, rate limiting, caching, resilience, security hardening, observability, migrations, testing strategy, CI, measuring a feature against the old behavior before shipping.",
-  "",
-  "`yusufcirak-skills:backend-engineering` holds the cross-cutting rules and the signal table for its `references/`. Open every reference whose signal appears in the work, not just the closest one.",
-].join("\n");
+function instruction(name) {
+  try {
+    return fs.readFileSync(path.join(INSTRUCTIONS_DIR, name + ".md"), "utf8").trim();
+  } catch {
+    return "";
+  }
+}
 
 function stacksIn(dir, found) {
   let names;
@@ -104,8 +102,12 @@ function readCwd() {
 
 function main() {
   const stacks = detect(readCwd());
-  if (stacks.size === 0) return;
-  const banner = stacks.has(CSHARP) ? `${csharpBanner}\n\n${backendBanner}` : backendBanner;
+  const stackNames = stacks.has(CSHARP) ? ["csharp", "backend"] : stacks.size ? ["backend"] : [];
+  const banner = [...stackNames, "working-rules"]
+    .map(instruction)
+    .filter(Boolean)
+    .join("\n\n");
+  if (!banner) return;
   console.log(
     JSON.stringify({
       hookSpecificOutput: {

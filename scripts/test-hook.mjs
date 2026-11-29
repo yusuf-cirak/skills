@@ -14,6 +14,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "yc-hook-"));
 
 const CSHARP = "# C# / .NET house style (yusufcirak-skills)";
 const BACKEND = "# Backend engineering house rules (yusufcirak-skills)";
+const STE = "# Working rules";
 
 function run(cwd, stdin = JSON.stringify({ hook_event_name: "SessionStart", cwd })) {
   const started = performance.now();
@@ -25,10 +26,10 @@ function run(cwd, stdin = JSON.stringify({ hook_event_name: "SessionStart", cwd 
 }
 
 function banners(out) {
-  if (!out.trim()) return [];
   const json = JSON.parse(out);
   assert.equal(json.hookSpecificOutput.hookEventName, "SessionStart");
   const ctx = json.hookSpecificOutput.additionalContext;
+  assert.ok(ctx.includes(STE), "working-rules banner missing");
   return [CSHARP, BACKEND].filter((b) => ctx.includes(b));
 }
 
@@ -66,7 +67,7 @@ for (const [name, cwd, expected] of cases) {
 // malformed stdin must not throw; it falls back to process.cwd() (the repo, which has package-free dirs)
 try {
   const out = run(root, "not json");
-  if (out.trim()) JSON.parse(out);
+  JSON.parse(out);
   console.log("ok   malformed stdin");
 } catch (e) {
   failed++;
