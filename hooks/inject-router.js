@@ -25,6 +25,10 @@ const MARKERS = [
   ["go.mod", "go"],
   ["Cargo.toml", "rust"],
   ["package.json", "typescript"],
+  ["package.json", "web"],
+  ["index.html", "web"],
+  ["vite.config", "web", "prefix"],
+  ["next.config", "web", "prefix"],
   ["pyproject.toml", "python"],
   ["requirements.txt", "python"],
   ["pom.xml", "java"],
@@ -103,7 +107,7 @@ function readCwd() {
 function main() {
   const stacks = detect(readCwd());
   const stackNames = stacks.has(CSHARP) ? ["csharp", "backend"] : stacks.size ? ["backend"] : [];
-  const banner = [...stackNames, "working-rules"]
+  const banner = [...stackNames, ...(stacks.has("web") ? ["web"] : []), "working-rules"]
     .map(instruction)
     .filter(Boolean)
     .join("\n\n");
