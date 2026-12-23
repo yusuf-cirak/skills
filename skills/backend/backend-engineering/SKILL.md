@@ -9,9 +9,9 @@ description: >-
   and value objects, CQRS pipelines, error modeling, transactional outbox/inbox,
   idempotency, distributed locks, multi-tenancy, rate limiting, caching,
   resilience, security hardening, observability, migrations, testing strategy,
-  build/CI hygiene, measurement-driven verification of new features against the
-  old behavior. Don't use for language idioms (use the language skill), HTTP
-  contract design details (use api-and-interface-design), or strategic
+  build/CI hygiene, proof of a feature (unit, mutation, integration, performance
+  and security tests). Don't use for language idioms (use the language skill),
+  HTTP contract design details (use api-and-interface-design), or strategic
   clean/hexagonal/DDD layout (use architecture-patterns).
 metadata:
   version: "1.1.0"
@@ -57,9 +57,9 @@ Match on the work or on the symptom, not only on the topic name. Open every row 
 | Authn/authz, tokens, headers, CORS, proxies, PII or secrets in logs | `references/security-hardening.md` | untrusted-input, observability |
 | User-supplied URLs/files/XML/SQL fragments, outbound calls to caller-chosen hosts, caching authenticated responses, untrusted text sent to an LLM (general practice, not repo-derived) | `references/untrusted-input-outbound.md` | security, resilience |
 | Writing any endpoint/job/consumer/handler (it needs logs and metrics unasked), logging, log levels, structured or source-generated logs, metrics, business or funnel metrics ("user reached step X"), daily/weekly tracking, traces, correlation/causation ids, alerts, health | `references/observability.md` | security (masking), error-model |
-| Test tiers, integration tests with real infra, flaky/shared state, concurrency tests, architecture tests | `references/testing-strategy.md` | the reference under test |
+| A feature is built or changed and must be proven to work, "is it ready to ship", unit, mutation, integration, performance or security tests, tampered client input, test tiers, integration tests with real infra, flaky/shared state, concurrency tests, architecture tests | `references/testing-strategy.md` | the reference under test |
 | Warnings policy, dependency pinning, CI gates, perf work, ADRs | `references/build-ci-performance.md` | testing |
-| A feature is built or replaced and about to be shown to users, a performance or resource claim ("faster", "cheaper", "safe"), benchmark/load test, old-vs-new comparison, regression found, "is it ready to ship" | `references/measurement-driven-verification.md` | build-ci-performance, testing, resilience |
+| Performance test, a performance or resource claim ("faster", "cheaper"), benchmark/load test, old-vs-new comparison, performance regression found | `references/measurement-driven-verification.md` | build-ci-performance, testing, resilience |
 | Versioning, pagination contract, feature flags, route-level opt-ins, middleware order | `references/api-surface.md` | error-model, security |
 
 ## Gate questions
@@ -73,7 +73,7 @@ Ask these for every new handler, endpoint, event consumer, background job or mod
 5. Does it cross a module boundary (another module's data, events or contracts)? Open `architecture-modular-monolith.md`. Open `multi-tenancy.md` only if the system has tenants and the code touches tenant-owned data.
 6. Does it call out, wait on or depend on something that can be down? Open `resilience-lifecycle.md`: timeout, bounded work, fail-open or fail-closed written down.
 7. Who may call it and what does it accept from the caller? Open `security-hardening.md`, and `untrusted-input-outbound.md` for URLs, files and fragments.
-8. Did questions 1-7 add a new guard (unique marker, version column, lock, boundary rule, masking)? Then open `testing-strategy.md` to pick the test that proves it. If no new guard was added, skip it.
+8. What proves it works? Open `testing-strategy.md` ("Proof of a feature"): pick the test types the feature needs from its table, run them, and report the proof. Every new guard (unique marker, version column, lock, boundary rule, masking) needs a test that proves it.
 9. Does it add or replace behavior that costs resources (CPU, memory, I/O, round trips, latency, cost) or sits on a hot path? Open `measurement-driven-verification.md`: measure it against the old behavior in the user's own isolated environment before users see it. No plausible resource impact? Write one line saying why.
 
 ## Cross-cutting rules

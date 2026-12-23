@@ -50,6 +50,10 @@ Every new feature or change to existing behavior ships with tests that prove the
 - **Unit tests** cover domain behavior through factories and methods, because they hold the rules. Pure and fast.
 - **Integration tests** cover everything a fake cannot prove: real database behavior, constraints, concurrency, HTTP envelopes (`ProblemDetails` shape, security headers, the `429` envelope), auth, messaging.
 - **Architecture tests** enforce layer boundaries and fail the build on a violation.
+- **Mutation tests** (`Stryker.NET`) run on the logic the feature changes, to show the unit tests can fail.
+- **Performance tests** compare with the old behavior when the change has a plausible resource effect.
+- **Security tests** call the API directly with what the real client would never send, and assert the refusal and unchanged state.
+- A finished feature comes with proof: each claim, the test that proves it, and its result. How to pick the types and what to attack: `yusufcirak-skills:backend-engineering`, its testing strategy reference, section "Proof of a feature".
 - A bug fix starts with a test that fails for the bug.
 
 ### Structure & naming
@@ -91,7 +95,7 @@ One `Architecture.Tests` project enforces the layering from `csharp-ddd`. Minimu
 
 - Line and branch coverage collected in CI, gate default at least 80% on changed projects (tune per repo).
 - Tests run on every PR; integration tests need Docker on the runner.
-- Mutation testing on critical domain paths is owned by `csharp-hardening` → CI/Test Security.
+- The CI gate for mutation testing on critical domain paths is owned by `csharp-hardening` → CI/Test Security.
 
 ### LLM & security tests
 

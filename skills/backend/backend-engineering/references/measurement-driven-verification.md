@@ -4,19 +4,19 @@ metadata:
   sections:
     - {title: "1. When this applies", start: 21, end: 26}
     - {title: "2. Principles", start: 28, end: 37}
-    - {title: "3. Design", start: 39, end: 93}
-    - {title: "4. Traps", start: 95, end: 104}
-    - {title: "5. Invariants to test", start: 106, end: 111}
-    - {title: "6. Rationalizations / Red flags", start: 113, end: 124}
-    - {title: "7. Checklist", start: 126, end: 136}
+    - {title: "3. Design", start: 39, end: 95}
+    - {title: "4. Traps", start: 97, end: 106}
+    - {title: "5. Invariants to test", start: 108, end: 113}
+    - {title: "6. Rationalizations / Red flags", start: 115, end: 126}
+    - {title: "7. Checklist", start: 128, end: 138}
 ---
 # Measurement-Driven Verification
 
 > **Golden path:** Before a feature reaches users, measure its effect on system resources against the old behavior under the same workload, fix every regression you find without breaking the structure already built, attack it with harder realistic scenarios, look for a better design, and do all of it in the user's own isolated environment.
 
-> **Also open:** `testing-strategy.md` (where the measurement tests live and how to isolate their state); `build-ci-performance.md` (baseline-first method, measured-win catalogue, commit numbers); `resilience-lifecycle.md` (failure scenarios to inject); `caching.md` and `rate-limiting-load-shedding.md` (usual sources of both wins and regressions).
+> **Also open:** `testing-strategy.md` (the full proof of a feature, where the measurement tests live and how to isolate their state); `build-ci-performance.md` (baseline-first method, measured-win catalogue, commit numbers); `resilience-lifecycle.md` (failure scenarios to inject); `caching.md` and `rate-limiting-load-shedding.md` (usual sources of both wins and regressions).
 
-This file owns the verification loop and its safety rules. Language skills own tool syntax (`yusufcirak-skills:csharp-testing` and the `dotnet-diag` skills for .NET). Pick the stack's native tool: a benchmark harness (BenchmarkDotNet, JMH, `go test -bench` with benchstat, criterion, pytest-benchmark), a load generator (k6, wrk, vegeta), a profiler, and query or trace counters.
+This is the performance-test part of the proof in `testing-strategy.md`. This file owns the measurement loop and its safety rules. Language skills own tool syntax (`yusufcirak-skills:csharp-testing` and the `dotnet-diag` skills for .NET). Pick the stack's native tool: a benchmark harness (BenchmarkDotNet, JMH, `go test -bench` with benchstat, criterion, pytest-benchmark), a load generator (k6, wrk, vegeta), a profiler, and query or trace counters.
 
 ## 1. When this applies
 
@@ -30,7 +30,7 @@ This file owns the verification loop and its safety rules. Language skills own t
 1. **Measured, not believed.** A feature is not ready for users until its resource effect is a number next to a baseline. Reasoning about cost is a hypothesis, not evidence.
 2. **Compare against the old behavior one-to-one.** Same workload, same data shape, same machine, same configuration, same warm-up. Only the change under test differs. Run old and new interleaved or back-to-back, several times, and report spread, not one run.
 3. **Record gains and losses together.** Check latency percentiles (p50, p95, p99), throughput, CPU, memory and allocation or GC, I/O and database round trips, connections and threads held, network bytes, queue depth, startup time, and cost. A win on one axis that hides a loss on another is a finding, not a pass.
-4. **Never cause side effects outside the user's own environment.** Measure on the user's machine or an environment they own and isolated for this purpose, with synthetic data. No shared, staging or production systems, no real outbound effects (email, payments, webhooks, third-party calls), no writes to shared data. Anything outward-facing needs explicit user approval first.
+4. **Never cause side effects outside the user's own environment.** Measure only on the user's local machine (local processes and containers), with synthetic data. No shared, staging or production systems, no real outbound effects (email, payments, webhooks, third-party calls), no writes to shared data. Anything outward-facing needs explicit user approval first.
 5. **A negative result is a work item, not a footnote.** Find the cause with a profile, then research a way to close it. Iterate until no regression remains that matters to the system.
 6. **Closing a regression must not break what already exists.** Public contracts, tests and the built structure stay intact. If the only fix needs a structural change, do not apply it: present it to the user as an option with its measured trade-off.
 7. **All-positive results are suspicious.** Hunt for what the first scenarios missed: add realistic harder scenarios and try to make the feature fail.
@@ -59,7 +59,7 @@ This file owns the verification loop and its safety rules. Language skills own t
 
 ### Environment safety `[proposed]`
 
-- Use the user's own machine or a throwaway environment they own: local containers, an ephemeral database, an in-process fake for every third party. Seed synthetic data; never copy real data.
+- Every load run, short or long, may affect only the user's local machine: local processes, local containers, an ephemeral database, an in-process fake for every third party. Seed synthetic data; never copy real data.
 - Point every outbound adapter at a local sink (mail catcher, mock server) before running load. Verify the target host in the config, not by assumption.
 - Measurement code lives in the test or benchmark project and reads its own configuration. Never flip a switch in a shared environment to "see what happens".
 - Tear down the state a run creates (data, containers, temp files), but keep the benchmark and test code. It is a regression guard: rerun it whenever the feature changes. A run that leaves state behind pollutes the next one and the environment.
@@ -81,12 +81,14 @@ Round trips and queries per operation are the cheapest, most stable signals: ass
 
 ### Adversarial scenarios to add `[proposed]`
 
-- Data shape: empty, one row, very large, skewed (hot key, hot tenant), unicode and long strings, worst-case inputs.
-- Concurrency: many callers on one key, duplicate delivery, retries, thundering herd after expiry.
-- State: cold start and cold cache, full cache, eviction, long soak for leaks and growth.
-- Failure: dependency slow, dependency down, partial failure, timeout, restart mid-operation (see `resilience-lifecycle.md`).
-- Load: burst over the limit, sustained saturation, noisy neighbor in a multi-tenant system.
-- Compatibility: old and new running at once during a rolling deploy, old data read by new code.
+- **Data shape:** empty, one row, very large, skewed (hot key, hot tenant), unicode and long strings, worst-case inputs. (Industry term: edge case testing.)
+- **Concurrency:** many callers on one key, duplicate delivery, retries, thundering herd after expiry. (Industry term: race condition testing.)
+- **State:** cold start and cold cache, full cache, eviction.
+- **Long run:** steady load for a long time, watching for leaks and growth. (Industry terms: soak testing, endurance testing.)
+- **Failure:** dependency slow, dependency down, partial failure, timeout, restart mid-operation (see `resilience-lifecycle.md`). (Industry terms: resilience testing, chaos testing.)
+- **Expected load:** the expected peak traffic, held steady. (Industry term: load testing.)
+- **Overload:** burst over the limit, sustained saturation, noisy neighbor in a multi-tenant system. (Industry terms: stress testing, spike testing.)
+- **Migration:** old and new running at once during a rolling deploy, old data read by new code. (Industry term: compatibility testing.)
 
 ### Reporting `[proposed]`
 

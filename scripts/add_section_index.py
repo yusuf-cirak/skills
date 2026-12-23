@@ -19,7 +19,7 @@ GOLDEN = {
     "security-hardening": "Deny by default, validate issuer, audience, lifetime and signature with tight skew, keep a revocation path, trust proxy headers only from known proxies, and mask logs by key name.",
     "untrusted-input-outbound": "Treat attacker-influenced data as data: parameterise queries, guard every caller-chosen outbound URL against internal ranges, validate uploads by content, and isolate untrusted text in prompts.",
     "observability": "One resource identity across traces, metrics and logs; correlation and causation ids carried in ambient context across every hop; masking applied in the log pipeline.",
-    "testing-strategy": "Unit tests for logic, executable architecture rules for dependency direction, and a few integration tests against real infrastructure for what fakes cannot prove.",
+    "testing-strategy": "Every feature ships with proof that it works: unit tests for logic, mutation tests that show those tests can fail, integration tests on real infrastructure, performance tests against the old behavior, and security tests that try to break it.",
     "build-ci-performance": "Warnings fail the build with an explicit exception list, versions are pinned in one place, and performance work starts with a measurement and removes round trips before allocations.",
     "measurement-driven-verification": "Before a feature reaches users, measure its effect on system resources against the old behavior under the same workload, fix every regression you find without breaking the structure already built, attack it with harder realistic scenarios, look for a better design, and do all of it in the user's own isolated environment.",
     "api-surface": "Declare cross-cutting policy on the route, version from day one, clamp pagination at the boundary, and keep one documented middleware order.",
@@ -31,7 +31,7 @@ SKILL_DESC = (
     "Use before writing, changing, fixing, testing or reviewing any backend code (handlers, endpoints, consumers, jobs, repositories, modules), and when designing or reviewing a backend service, modular monolith, or API in any language "
     "(Go, Rust, TypeScript, C#, ...): module boundaries, DDD aggregates and value objects, CQRS pipelines, "
     "error modeling, transactional outbox/inbox, idempotency, distributed locks, multi-tenancy, rate limiting, "
-    "caching, resilience, security hardening, observability, migrations, testing strategy, build/CI hygiene, measurement-driven verification of new features against the old behavior. "
+    "caching, resilience, security hardening, observability, migrations, testing strategy, build/CI hygiene, proof of a feature (unit, mutation, integration, performance and security tests). "
     "Don't use for language idioms (use the language skill), HTTP contract design details "
     "(use api-and-interface-design), or strategic clean/hexagonal/DDD layout (use architecture-patterns)."
 )
