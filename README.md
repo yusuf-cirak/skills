@@ -1,6 +1,6 @@
 # yusufcirak-skills
 
-Personal coding standards for AI coding agents, shipped as one Claude Code plugin from this repo's own marketplace (`yusufcirak`). Two buckets: the C# / .NET house style behind the `csharp` entry point, and language-agnostic backend engineering rules behind `backend-engineering`.
+Personal coding standards for AI coding agents, shipped as one Claude Code plugin from this repo's own marketplace (`yusufcirak`). Three buckets: the C# / .NET house style behind the `csharp` entry point, language-agnostic backend engineering rules behind `backend-engineering`, and scheduled maintenance tasks behind `routines`.
 
 ## Install
 
@@ -46,6 +46,10 @@ C# / .NET / ASP.NET Core house style. `csharp` is the entry point; it holds the 
 
 - **[backend-engineering](./skills/backend/backend-engineering/SKILL.md)**: Language-agnostic rules and traps for production services, with 18 references (modular monolith, DDD tactical, CQRS pipeline, error model, outbox/inbox, idempotency and locking, multi-tenancy, rate limiting, caching, resilience, security hardening, untrusted input, observability, persistence and migrations, testing strategy, build/CI, measurement-driven verification, API surface).
 
+### Routines
+
+- **[routines](./skills/routines/routines/SKILL.md)**: Recurring maintenance for scheduled, unattended agents: flaky tests, mutation gaps, fuzz and abuse, CI speed, dependency audit, finished feature flags, unfinished migrations, stale docs. Installing the plugin schedules nothing.
+
 ## SessionStart hook
 
 `hooks/inject-router.js` runs once per session, reads the session `cwd`, and looks in that directory, up to three parent directories and one level of child directories for stack markers (`*.sln`, `*.slnx`, `*.csproj`, `Directory.Build.props`, `global.json`, `go.mod`, `Cargo.toml`, `package.json`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle*`). It then injects the matching entry-point instruction:
@@ -72,6 +76,7 @@ commands/                         /wrap-session-lessons
 hooks/                            SessionStart -> inject-router.js (stack detection)
 skills/csharp/<skill>/SKILL.md    csharp (entry, with references/) + csharp-* siblings
 skills/backend/backend-engineering/SKILL.md + references/
+skills/routines/routines/SKILL.md + references/
 opencode/                         opencode sync script, router plugin, AGENTS.md fallback
 scripts/                          validate_skills.py, check_links.py, test-hook.mjs
 ```

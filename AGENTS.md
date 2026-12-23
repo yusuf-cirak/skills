@@ -2,6 +2,7 @@ Skills are organized into bucket folders under `skills/`:
 
 - `csharp/`: C# / .NET / ASP.NET Core house style. `csharp` is the entry skill; every sibling is named `csharp-<topic>` (directory name and `name:` front matter must match, and the plugin ships them as `yusufcirak-skills:csharp-<topic>`).
 - `backend/`: language-agnostic backend engineering rules.
+- `routines/`: scheduled maintenance tasks. A routine enforces a rule that another bucket owns; it names that file by its path in this repo, because cloud runs read a clone and not the plugin.
 
 Every skill under `skills/` is promoted: it must be listed in `.claude-plugin/plugin.json`'s `skills` array, linked from the top-level `README.md`, and linked from its bucket's `README.md`. The Claude Code plugin ships exactly that set. A skill in neither manifest nor README is a bug, not a draft.
 

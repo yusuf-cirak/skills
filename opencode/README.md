@@ -27,7 +27,7 @@ node opencode/sync-skills.js          # copy into ~/.config/opencode/skills/
 node opencode/sync-skills.js --link   # or symlink (true single-source; re-edits propagate)
 ```
 
-This places every skill from `skills/csharp/` and `skills/backend/` flat under
+This places every skill from `skills/csharp/`, `skills/backend/` and `skills/routines/` flat under
 `~/.config/opencode/skills/` (`csharp/`, `csharp-ddd/`, `csharp-web-api/`, `csharp-validation/`,
 `csharp-hardening/`, `csharp-observability/`, `csharp-testing/`, `backend-engineering/`),
 preserving folder names so the relative `../csharp/references/...` links keep resolving. It also

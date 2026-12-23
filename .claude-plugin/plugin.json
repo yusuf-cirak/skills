@@ -1,7 +1,7 @@
 {
   "name": "yusufcirak-skills",
-  "version": "0.2.8",
-  "description": "Yusuf Cirak's agent skills: C# / .NET / ASP.NET Core house style (csharp entry point plus csharp-ddd, csharp-web-api, csharp-validation, csharp-hardening, csharp-observability, csharp-testing) and language-agnostic backend engineering rules (backend-engineering, 18 references).",
+  "version": "0.2.9",
+  "description": "Yusuf Cirak's agent skills: C# / .NET / ASP.NET Core house style (csharp entry point plus csharp-ddd, csharp-web-api, csharp-validation, csharp-hardening, csharp-observability, csharp-testing) and language-agnostic backend engineering rules (backend-engineering, 18 references), and scheduled maintenance routines (routines).",
   "author": {
     "name": "Yusuf Cirak",
     "email": "rewal34@gmail.com"
@@ -34,6 +34,7 @@
     "./skills/csharp/csharp-hardening",
     "./skills/csharp/csharp-observability",
     "./skills/csharp/csharp-testing",
-    "./skills/backend/backend-engineering"
+    "./skills/backend/backend-engineering",
+    "./skills/routines/routines"
   ]
 }
